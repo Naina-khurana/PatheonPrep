@@ -44,6 +44,7 @@ import {
   FileText,
   Film,
   Link2,
+  List,
   Loader2,
   Pause,
   Play,
@@ -429,7 +430,10 @@ function putWithProgress(ticket: UploadTicket, file: File, onProgress?: (fractio
 // first analysis, so the failure + retry path can be tried.
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s) % 60).padStart(2, "0")}`;
+const clock = (s: number) => {
+  const r = Math.round(s);
+  return `${Math.floor(r / 60)}:${String(r % 60).padStart(2, "0")}`;
+};
 
 function sampleFeedback(duration: number): VideoFeedback {
   const at = (fraction: number) => clock(Math.max(1, duration * fraction));
@@ -462,7 +466,7 @@ function sampleFeedback(duration: number): VideoFeedback {
         range: `${clock(mid)}-${clock(duration)}`,
         strengths: [{ time: at(0.6), text: "Nice turn on their economic impact." }],
         improvements: [
-          { time: at(0.72), text: "You answer their claim but not their warrant — attack the link." },
+          { time: `${at(0.72)}-${at(0.78)}`, text: "You answer their claim but not their warrant — attack the link." },
           { time: at(0.9), text: "Weighing comes in the last seconds. Start comparing impacts earlier." },
         ],
       },
@@ -1184,25 +1188,33 @@ interface Note {
   time: string;
   text: string;
   start: number | null;
+  /** End of a "m:ss-m:ss" note; null for an instant. */
+  end: number | null;
 }
+
+/** Seconds of lead-up played before a note's moment when jumping to it. */
+const LEAD_IN = 1.5;
 
 /** Every strength and improvement, in time order. */
 function buildNotes(fb: VideoFeedback): Note[] {
   const out: Omit<Note, "key">[] = [];
   fb.sections.forEach((sec, section) => {
-    sec.strengths.forEach((n) => out.push({ section, good: true, ...n, start: parseRange(n.time).start }));
-    sec.improvements.forEach((n) => out.push({ section, good: false, ...n, start: parseRange(n.time).start }));
+    sec.strengths.forEach((n) => out.push({ section, good: true, ...n, ...parseRange(n.time) }));
+    sec.improvements.forEach((n) => out.push({ section, good: false, ...n, ...parseRange(n.time) }));
   });
   out.sort((a, b) => (a.start ?? 1e9) - (b.start ?? 1e9));
   return out.map((n, key) => ({ ...n, key }));
 }
 
-/** The note the playhead is on: the last one whose moment has passed. */
+/**
+ * The note the playhead is on: the last one whose moment has passed, counting
+ * the lead-in, so jumping to a note doesn't show the previous one meanwhile.
+ */
 function currentNoteKey(notes: Note[], t: number): number | null {
   let last: number | null = null;
   for (const n of notes) {
     if (n.start == null) continue;
-    if (n.start <= t + 0.4) last = n.key;
+    if (n.start <= t + LEAD_IN + 0.4) last = n.key;
     else break;
   }
   return last;
@@ -2160,6 +2172,9 @@ function usePlayer(mode: PlayerMode, ytId: string | null, mountId: string, onTim
   const [duration, setDuration] = useState<number | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const ytRef = useRef<YTPlayer | null>(null);
+  // The iframe ignores seekTo until it is ready, so a seek before then waits here.
+  const ytReadyRef = useRef(false);
+  const pendingSeekRef = useRef<number | null>(null);
   const clockRef = useRef(0);
   const onTimeRef = useRef(onTime);
   onTimeRef.current = onTime;
@@ -2176,7 +2191,16 @@ function usePlayer(mode: PlayerMode, ytId: string | null, mountId: string, onTim
         videoId: ytId,
         playerVars: { rel: 0, playsinline: 1, modestbranding: 1 },
         events: {
-          onReady: () => setDuration(ytRef.current?.getDuration() || null),
+          onReady: () => {
+            ytReadyRef.current = true;
+            setDuration(ytRef.current?.getDuration() || null);
+            const s = pendingSeekRef.current;
+            pendingSeekRef.current = null;
+            if (s != null) {
+              ytRef.current?.seekTo(s, true);
+              ytRef.current?.playVideo();
+            }
+          },
           onStateChange: (e: { data: number }) => setPlaying(e.data === 1),
         },
       });
@@ -2190,6 +2214,8 @@ function usePlayer(mode: PlayerMode, ytId: string | null, mountId: string, onTim
       window.clearInterval(timer);
       ytRef.current?.destroy();
       ytRef.current = null;
+      ytReadyRef.current = false;
+      pendingSeekRef.current = null;
     };
   }, [mode, ytId, mountId]);
 
@@ -2219,6 +2245,10 @@ function usePlayer(mode: PlayerMode, ytId: string | null, mountId: string, onTim
       seek(s: number) {
         onTimeRef.current(s);
         if (mode === "youtube") {
+          if (!ytReadyRef.current) {
+            pendingSeekRef.current = s;
+            return;
+          }
           ytRef.current?.seekTo(s, true);
           ytRef.current?.playVideo();
         } else if (mode === "file" && videoRef.current) {
@@ -2273,7 +2303,8 @@ function ReviewScreen({ review, onBack, onRetry }: { review: Review; onBack: () 
 
   const [curTime, setCurTime] = useState(0);
   const [stepIdx, setStepIdx] = useState(0);
-  const [showTranscript, setShowTranscript] = useState(false);
+  // What the feedback panel shows: the one-at-a-time steps, every note by section, or the transcript.
+  const [panel, setPanel] = useState<"steps" | "notes" | "transcript">("steps");
   const [pauseAtNotes, setPauseAtNotes] = useState(true);
   const [showCaptions, setShowCaptions] = useState(true);
 
@@ -2312,7 +2343,7 @@ function ReviewScreen({ review, onBack, onRetry }: { review: Review; onBack: () 
         player.pause();
         setGateKey(n.key);
         setStepIdx(stepOfNote(n.key));
-        setShowTranscript(false);
+        setPanel("steps");
       }
       break; // notes are time-ordered: nothing later is due yet
     }
@@ -2335,13 +2366,20 @@ function ReviewScreen({ review, onBack, onRetry }: { review: Review; onBack: () 
     player.play();
   }
 
+  /** Show a note's card and play the video from just before its moment. */
+  function seekToNote(note: Note) {
+    setStepIdx(stepOfNote(note.key));
+    setPanel("steps");
+    if (note.start != null) seek(Math.max(0, note.start - LEAD_IN));
+  }
+
   /** Show feedback item i; a note also takes the video to its moment. */
   function goTo(i: number) {
     const next = Math.max(0, Math.min(steps.length - 1, i));
-    setStepIdx(next);
-    setShowTranscript(false);
     const s = steps[next];
-    if (s?.kind === "note" && s.note.start != null) seek(s.note.start);
+    if (s?.kind === "note") return seekToNote(s.note);
+    setStepIdx(next);
+    setPanel("steps");
   }
 
   // While playing, the feedback follows the video to whichever note it's on.
@@ -2438,7 +2476,7 @@ function ReviewScreen({ review, onBack, onRetry }: { review: Review; onBack: () 
               )}
             </div>
 
-            <Timeline notes={notes} duration={duration} curTime={curTime} onSeek={seek} />
+            <Timeline notes={notes} duration={duration} curTime={curTime} onSeek={seek} onPickNote={seekToNote} />
 
             <div className="flex flex-shrink-0 items-center gap-3 px-4 pb-3 pt-1">
               <button
@@ -2527,21 +2565,34 @@ function ReviewScreen({ review, onBack, onRetry }: { review: Review; onBack: () 
               <span className="flex-shrink-0 text-[12.5px] font-semibold tabular-nums text-[#6b7280]">
                 {stepIdx + 1} of {steps.length}
               </span>
-              <button
-                type="button"
-                aria-pressed={showTranscript}
-                onClick={() => setShowTranscript(!showTranscript)}
-                className={`inline-flex flex-shrink-0 items-center gap-1 rounded-[3px] border px-2 py-1 text-[11.5px] font-semibold ${
-                  showTranscript ? "border-[#ca8a04] bg-[#fefce8] text-[#ca8a04]" : "border-[#e0e0e0] text-[#6b7280]"
-                }`}
-              >
-                {showTranscript ? <X className="h-3.5 w-3.5" /> : <FileText className="h-3.5 w-3.5" />} Transcript
-              </button>
+              {(
+                [
+                  ["notes", "Notes", <List className="h-3.5 w-3.5" />],
+                  ["transcript", "Transcript", <FileText className="h-3.5 w-3.5" />],
+                ] as const
+              ).map(([value, label, icon]) => {
+                const on = panel === value;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => setPanel(on ? "steps" : value)}
+                    className={`inline-flex flex-shrink-0 items-center gap-1 rounded-[3px] border px-2 py-1 text-[11.5px] font-semibold ${
+                      on ? "border-[#ca8a04] bg-[#fefce8] text-[#ca8a04]" : "border-[#e0e0e0] text-[#6b7280]"
+                    }`}
+                  >
+                    {on ? <X className="h-3.5 w-3.5" /> : icon} {label}
+                  </button>
+                );
+              })}
             </header>
 
             <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 py-5">
-              {showTranscript ? (
+              {panel === "transcript" ? (
                 <Transcript review={review} curTime={curTime} onSeek={seek} />
+              ) : panel === "notes" ? (
+                <AllNotes feedback={fb} notes={notes} currentKey={nowKey} onPick={seekToNote} />
               ) : (
                 <div className="my-auto">
                   {current?.kind === "overview" && <Overview feedback={fb} notes={notes} />}
@@ -2551,7 +2602,7 @@ function ReviewScreen({ review, onBack, onRetry }: { review: Review; onBack: () 
                       total={notes.length}
                       section={fb.sections[current.note.section]?.title}
                       paused={gateKey === current.note.key}
-                      onReplay={() => current.note.start != null && seek(current.note.start)}
+                      onReplay={() => seekToNote(current.note)}
                     />
                   )}
                   {current?.kind === "summary" && <Summary feedback={fb} />}
@@ -2635,11 +2686,10 @@ function Overview({ feedback, notes }: { feedback: VideoFeedback; notes: Note[] 
   const strengths = notes.filter((n) => n.good).length;
   const improvements = notes.length - strengths;
   const m = feedback.metrics;
-  const metrics = [
-    m?.wordsPerMinute != null && `${Math.round(m.wordsPerMinute)} words/min`,
-    m?.fillerWords != null && `${m.fillerWords} filler words`,
-    m?.longPauses != null && `${m.longPauses} long pauses`,
-  ].filter(Boolean);
+  const metrics: [number, string][] = [];
+  if (m?.wordsPerMinute != null) metrics.push([m.wordsPerMinute, "words / min"]);
+  if (m?.fillerWords != null) metrics.push([m.fillerWords, "filler words"]);
+  if (m?.longPauses != null) metrics.push([m.longPauses, "long pauses"]);
   return (
     <div className="space-y-4">
       <div className="rounded-[10px] p-5" style={{ background: C.dark }}>
@@ -2667,9 +2717,18 @@ function Overview({ feedback, notes }: { feedback: VideoFeedback; notes: Note[] 
           ))}
         </dl>
         {metrics.length > 0 && (
-          <p className="mt-4 border-t pt-3 text-[12px]" style={{ borderColor: C.darkLine, color: C.darkMuted }}>
-            {metrics.join(" · ")}
-          </p>
+          <dl className="mt-4 grid grid-cols-3 gap-2 border-t pt-4" style={{ borderColor: C.darkLine }}>
+            {metrics.map(([value, label]) => (
+              <div key={label} className="rounded-[6px] px-2.5 py-2" style={{ background: C.darkSoft, border: `1px solid ${C.darkLine}` }}>
+                <dd className="text-[20px] font-extrabold leading-none tabular-nums" style={{ color: C.darkInk }}>
+                  {Math.round(value)}
+                </dd>
+                <dt className="mt-1 text-[11px]" style={{ color: C.darkMuted }}>
+                  {label}
+                </dt>
+              </div>
+            ))}
+          </dl>
         )}
       </div>
       <div>
@@ -2753,9 +2812,22 @@ function Listed({ title, items }: { title: string; items: string[] }) {
 }
 
 /** The track under the player: a tick per note (green strength, yellow improvement) and the playhead. */
-function Timeline({ notes, duration, curTime, onSeek }: { notes: Note[]; duration: number; curTime: number; onSeek: (s: number) => void }) {
+function Timeline({
+  notes,
+  duration,
+  curTime,
+  onSeek,
+  onPickNote,
+}: {
+  notes: Note[];
+  duration: number;
+  curTime: number;
+  onSeek: (s: number) => void;
+  onPickNote: (note: Note) => void;
+}) {
   const trackRef = useRef<HTMLDivElement>(null);
   const span = Math.max(duration, 1);
+  const pct = (s: number) => Math.max(0, Math.min(100, (s / span) * 100));
   const timeAt = (clientX: number) => {
     const r = trackRef.current!.getBoundingClientRect();
     return Math.max(0, Math.min(1, (clientX - r.left) / r.width)) * span;
@@ -2768,6 +2840,19 @@ function Timeline({ notes, duration, curTime, onSeek }: { notes: Note[]; duratio
         className="relative h-[30px] cursor-pointer rounded-[4px]"
         style={{ background: C.darkSoft, border: `1px solid ${C.darkLine}` }}
       >
+        {/* A range note's span, behind the ticks. */}
+        {notes.map(
+          (n) =>
+            n.start != null &&
+            n.end != null &&
+            n.end > n.start && (
+              <div
+                key={`span-${n.key}`}
+                className="pointer-events-none absolute bottom-[5px] top-[5px] rounded-[2px] opacity-30"
+                style={{ left: `${pct(n.start)}%`, width: `${pct(n.end) - pct(n.start)}%`, background: n.good ? C.good : C.warn }}
+              />
+            ),
+        )}
         {notes.map(
           (n) =>
             n.start != null && (
@@ -2778,7 +2863,7 @@ function Timeline({ notes, duration, curTime, onSeek }: { notes: Note[]; duratio
                 title={`${n.time} · ${n.good ? "Strength" : "Improvement"}`}
                 onClick={(e) => {
                   e.stopPropagation();
-                  onSeek(n.start!);
+                  onPickNote(n);
                 }}
                 className="absolute top-1/2 h-4 w-[3px] -translate-x-1/2 -translate-y-1/2 rounded-[1px]"
                 style={{ left: `${Math.max(1, Math.min(99, (n.start / span) * 100))}%`, background: n.good ? C.good : C.warn }}
@@ -2790,6 +2875,76 @@ function Timeline({ notes, duration, curTime, onSeek }: { notes: Note[]; duratio
           style={{ left: `${Math.min(1, curTime / span) * 100}%`, background: C.accentBright }}
         />
       </div>
+    </div>
+  );
+}
+
+/** Every section with all its strengths and improvements. Picking a note plays the video from it. */
+function AllNotes({
+  feedback,
+  notes,
+  currentKey,
+  onPick,
+}: {
+  feedback: VideoFeedback;
+  notes: Note[];
+  currentKey: number | null;
+  onPick: (note: Note) => void;
+}) {
+  return (
+    <div className="space-y-6">
+      {feedback.sections.map((sec, i) => {
+        const mine = notes.filter((n) => n.section === i);
+        const groups = [
+          { title: "Strengths", good: true, items: mine.filter((n) => n.good) },
+          { title: "Improvements", good: false, items: mine.filter((n) => !n.good) },
+        ].filter((g) => g.items.length > 0);
+        return (
+          <section key={sec.title + i} aria-label={sec.title} className="space-y-3">
+            <div className="flex items-baseline justify-between gap-2 border-b border-[#e0e0e0] pb-1.5">
+              <h3 className="truncate text-[14px] font-bold text-[#1f2430]">{sec.title}</h3>
+              <span className="flex-shrink-0 text-[11.5px] tabular-nums text-[#6b7280]">{sec.range}</span>
+            </div>
+            {groups.map((g) => (
+              <div key={g.title} className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <span
+                    className="rounded-[2px] px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#1f2430]"
+                    style={{ background: g.good ? "#86efac" : "#fcd34d" }}
+                  >
+                    {g.title}
+                  </span>
+                </div>
+                <ul className="space-y-0.5">
+                  {g.items.map((n) => (
+                    <li key={n.key}>
+                      <button
+                        type="button"
+                        onClick={() => onPick(n)}
+                        disabled={n.start == null}
+                        aria-current={n.key === currentKey ? "true" : undefined}
+                        className={`flex w-full items-start gap-2.5 rounded-[3px] border-l-[3px] px-2 py-1.5 text-left transition-colors hover:bg-[#fefce8] disabled:cursor-default ${
+                          n.key === currentKey ? "bg-[#fefce8]" : ""
+                        }`}
+                        style={{ borderColor: g.good ? C.good : C.warn }}
+                      >
+                        <span className="min-w-[42px] flex-shrink-0 text-[11.5px] font-bold tabular-nums text-[#ca8a04]">{n.time}</span>
+                        <span className="min-w-0 flex-1 text-[13px] leading-snug text-[#1f2430]">{n.text}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            {sec.speakingTips && (
+              <p className="text-[12.5px] leading-snug text-[#6b7280]">
+                <span className="font-semibold text-[#1f2430]">Speaking tips: </span>
+                {sec.speakingTips}
+              </p>
+            )}
+          </section>
+        );
+      })}
     </div>
   );
 }
