@@ -80,9 +80,12 @@ dev roster in `server/src/auth.ts`. `teacher-1` teaches `student-1` and `student
 **Where data goes.** Uploaded files, extracted audio, transcripts and the review database
 (a JSON file) live in `server/data/`, ignored by git. Delete the folder to start clean.
 
-**Without the server.** If `web/.env.local` is missing, the UI runs on `mockApi`, an
-in-memory fake with a sample round. Nothing survives a refresh. That is the mock, not a
-bug. The easy tell: the "Sample round (mock data)" entry only exists on the mock.
+**Without the server.** For UI work, set `VITE_USE_MOCK=true` in `web/.env.local` and
+restart `npm run dev`. The UI then runs on `mockApi`, an in-memory fake with a sample
+round, and a "Mock data" badge sits in the top bar. Its feedback is invented: every upload
+gets the same sample grade and notes, and nothing survives a refresh. The mock is never used
+in a production build, and with neither `VITE_API_BASE_URL` nor `VITE_USE_MOCK` set the app
+says it isn't connected instead of showing anything made up.
 
 ### Transcribing one speech from the terminal
 
@@ -323,9 +326,15 @@ goes to the server log. To swap the speech-to-text provider, replace `groqTransc
 
 ## Troubleshooting
 
-**The UI still shows "Sample round (mock data)".** `web/.env.local` is missing or Vite
-started before it existed. Create it from `web/.env.example` and restart `npm run dev` in
-`web/`.
+**"Can't reach the Video Review server" (or "Failed to fetch").** The server isn't running
+at the `VITE_API_BASE_URL` in `web/.env.local`. Start it with `cd server && npm run dev`;
+`curl localhost:8787/health` should answer.
+
+**"This app isn't connected to its server".** `web/.env.local` is missing, or Vite started
+before it existed. Create it from `web/.env.example` and restart `npm run dev` in `web/`.
+
+**The UI shows "Sample round (mock data)" or a "Mock data" badge.** `VITE_USE_MOCK=true` is
+set in `web/.env.local`. Remove it and restart `npm run dev` in `web/` to use the server.
 
 **Review fails with "Transcription isn't set up on this server yet".** `GROQ_API_KEY` is
 empty in `server/.env`. Set it and restart the server. `curl localhost:8787/health` reports

@@ -12,16 +12,17 @@
 //   Needs only react 18+, tailwindcss v3 (default config; include this file in
 //   Tailwind's `content`) and lucide-react. Render the default export full
 //   screen:   import App from "./VideoReview";   <App />
-//   It shows Video Review with a Student / Teacher switch at the top, backed by
-//   `mockApi` (an in-memory fake backend) so it works before any server exists.
-//   Put "fail" in a round's title to see the failure + retry screens.
+//   It shows Video Review with a Student / Teacher switch at the top, talking
+//   to the server at VITE_API_BASE_URL. For UI work without a server, set
+//   VITE_USE_MOCK=true (dev builds only) to use `mockApi`, an in-memory fake
+//   that invents its feedback. Put "fail" in a round's title to see the
+//   failure + retry screens.
 //
-// SWITCHING TO THE REAL BACKEND
-//   In `App` (bottom of the file), replace `mockApi` with
-//     createHttpApi({ baseUrl: "https://your-api/v1",
-//                     getHeaders: async () => ({ Authorization: `Bearer ${token}` }) })
-//   (or `credentials: "include"` for cookie sessions) and delete the
-//   `setMockViewer(role)` line. Nothing else changes.
+// AUTH
+//   `App` (bottom of the file) builds the client with
+//     createHttpApi({ baseUrl, getHeaders: async () => ({ ... }) })
+//   Replace the dev X-Dev-User header with the host app's session (a bearer
+//   token, or `credentials: "include"` for cookies). Nothing else changes.
 //
 // SECTIONS
 //   1. API contract — types, limits, HTTP client, mock backend   (backend team: start here)
@@ -366,12 +367,18 @@ export function createHttpApi({ baseUrl, getHeaders, credentials }: HttpApiOptio
   async function request<T>(url: string, method = "GET", body?: unknown): Promise<T> {
     const headers: Record<string, string> = { ...(await getHeaders?.()) };
     if (body !== undefined) headers["Content-Type"] = "application/json";
-    const res = await fetch(url, {
-      method,
-      headers,
-      credentials,
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
+    let res: Response;
+    try {
+      res = await fetch(url, {
+        method,
+        headers,
+        credentials,
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+    } catch {
+      // fetch only rejects when no response arrived: server down, wrong URL or blocked by CORS.
+      throw new ApiError("Can't reach the Video Review server. Check that it's running and try again.", 0, "NETWORK");
+    }
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new ApiError(data.error || "Something went wrong. Try again.", res.status, data.code);
     return data as T;
@@ -3014,32 +3021,49 @@ function Transcript({ review, curTime, onSeek }: { review: Review; curTime: numb
 
 
 /**
- * Set VITE_API_BASE_URL (see web/.env.example) to talk to our server instead of
- * the mock. Until the host app's sign-in exists, the X-Dev-User header stands
- * in for the session and follows the Student / Teacher switch.
+ * Set VITE_API_BASE_URL (see web/.env.example) to talk to our server. Until the
+ * host app's sign-in exists, the X-Dev-User header stands in for the session
+ * and follows the Student / Teacher switch.
+ *
+ * The in-memory mock invents feedback, so it is used only when asked for with
+ * VITE_USE_MOCK=true, and never in a production build. Without either setting
+ * the app says it isn't connected rather than showing made-up feedback.
  */
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim();
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL?.trim();
+const USE_MOCK = import.meta.env.DEV && import.meta.env.VITE_USE_MOCK === "true";
 
 export default function App() {
   const [role, setRole] = useState<Role>("student");
-  // Mock only: the fake backend needs to know who's looking. Remove this line
-  // when switching to the real API, which knows from the session.
-  setMockViewer(role);
-  const api = useMemo<VideoReviewApi>(
+  // Mock only: the fake backend needs to know who's looking. The real API
+  // knows from the session.
+  if (USE_MOCK) setMockViewer(role);
+  const api = useMemo<VideoReviewApi | null>(
     () =>
-      API_BASE_URL
-        ? createHttpApi({
-            baseUrl: API_BASE_URL,
-            getHeaders: async () => ({ "X-Dev-User": role === "teacher" ? "teacher-1" : "student-1" }),
-          })
-        : mockApi,
+      USE_MOCK
+        ? mockApi
+        : API_BASE_URL
+          ? createHttpApi({
+              baseUrl: API_BASE_URL,
+              getHeaders: async () => ({ "X-Dev-User": role === "teacher" ? "teacher-1" : "student-1" }),
+            })
+          : null,
     [role],
   );
 
   return (
     <div className="flex h-screen flex-col bg-[#f5f4f0] text-[#1f2430]">
       <header className="flex items-center justify-between border-b border-[#e0e0e0] bg-white px-6 py-3">
-        <span className="text-sm font-semibold">Video Review</span>
+        <span className="flex items-center gap-2 text-sm font-semibold">
+          Video Review
+          {USE_MOCK && (
+            <span
+              title="VITE_USE_MOCK is on: reviews and feedback are made up in the browser."
+              className="rounded-[3px] border border-[#fde68a] bg-[#fefce8] px-1.5 py-0.5 text-[10.5px] font-extrabold uppercase tracking-wide text-[#a16207]"
+            >
+              Mock data
+            </span>
+          )}
+        </span>
         <div role="radiogroup" aria-label="View as" className="flex rounded-[4px] border border-[#e0e0e0] p-0.5">
           {(["student", "teacher"] as const).map((r) => (
             <button
@@ -3060,7 +3084,17 @@ export default function App() {
 
       {/* `key` resets the tool when switching views. */}
       <main className="min-h-0 flex-1 p-6">
-        <VideoReviewTool key={role} api={api} role={role} />
+        {api ? (
+          <VideoReviewTool key={role} api={api} role={role} />
+        ) : (
+          <div role="alert" className="mx-auto mt-16 max-w-[460px] rounded-[3px] border border-red-200 bg-red-50 px-5 py-4">
+            <p className="text-[15px] font-semibold text-red-800">This app isn&apos;t connected to its server.</p>
+            <p className="mt-1 text-[13px] leading-snug text-red-700">
+              Set VITE_API_BASE_URL in web/.env.local (or VITE_USE_MOCK=true for demo data while developing), then restart the dev
+              server.
+            </p>
+          </div>
+        )}
       </main>
     </div>
   );
