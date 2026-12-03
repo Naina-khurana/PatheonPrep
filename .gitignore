@@ -32,3 +32,6 @@ npm-debug.log*
 
 # server state (uploads, audio, review db)
 server/data/
+
+# TypeScript build cache
+*.tsbuildinfo

@@ -135,6 +135,10 @@ export class Store {
     this.scheduleSave();
     return n;
   }
+  deleteNotification(id: string) {
+    this.notifications.delete(id);
+    this.scheduleSave();
+  }
   deleteNotificationsForReview(reviewId: string) {
     for (const n of this.notifications.values()) if (n.reviewId === reviewId) this.notifications.delete(n.id);
     this.scheduleSave();

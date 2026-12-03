@@ -267,6 +267,15 @@ describe("notifications", () => {
     assert.equal((await call("student-2", "GET", "/notifications")).data.unreadCount, 2);
     assert.equal((await call("student-2", "POST", "/notifications/read-all")).status, 200);
     assert.equal((await call("student-2", "GET", "/notifications")).data.unreadCount, 0);
+
+    // Removing one: only its owner can, and the other stays.
+    const [first, second] = (await call("student-2", "GET", "/notifications")).data.notifications;
+    for (const other of ["student-1", "teacher-1"]) {
+      assert.equal((await call(other, "DELETE", `/notifications/${first.id}`)).status, 404, other);
+    }
+    assert.equal((await call("student-2", "DELETE", `/notifications/${first.id}`)).status, 200);
+    assert.equal((await call("student-2", "DELETE", `/notifications/${first.id}`)).status, 404, "already gone");
+    assert.deepEqual((await call("student-2", "GET", "/notifications")).data.notifications.map((n: { id: string }) => n.id), [second.id]);
     await call("student-2", "DELETE", `/video-reviews/${id}`);
   });
 });

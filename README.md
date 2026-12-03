@@ -78,9 +78,12 @@ dev roster in `server/src/auth.ts`. `teacher-1` teaches `student-1` and `student
 **Where data goes.** Uploaded files, extracted audio, transcripts and the review database
 (a JSON file) live in `server/data/`, ignored by git. Delete the folder to start clean.
 
-**Without the server.** If `web/.env.local` is missing, the UI runs on `mockApi`, an
-in-memory fake with a sample round. Nothing survives a refresh. That is the mock, not a
-bug. The easy tell: the "Sample round (mock data)" entry only exists on the mock.
+**Without the server.** For UI work, set `VITE_USE_MOCK=true` in `web/.env.local` and
+restart `npm run dev`. The UI then runs on `mockApi`, an in-memory fake with a sample
+round, and a "Mock data" badge sits in the top bar. Its feedback is invented: every upload
+gets the same sample grade and notes, and nothing survives a refresh. The mock is never used
+in a production build, and with neither `VITE_API_BASE_URL` nor `VITE_USE_MOCK` set the app
+says it isn't connected instead of showing anything made up.
 
 ### Transcribing one speech from the terminal
 
@@ -197,17 +200,48 @@ refetches the review on open and while polling, so it always has a fresh one.
 
 ### Adding the analysis stage
 
-Set `JUDGE_MODEL` in `server/.env`. The judge
-uses a chat-completions model with JSON mode. The default endpoint is Groq and
-can reuse `GROQ_API_KEY`. Set `JUDGE_ENDPOINT` to the full chat-completions URL
-and `JUDGE_API_KEY` for another OpenAI-compatible provider.
+The judge is a chat-completions model with JSON mode. The team uses OpenAI; set these in
+`server/.env` (the key from https://platform.openai.com/api-keys, never committed):
 
-Set `JUDGE_RUBRIC_FILE` to the local path of the team rubric text.
-For a per-speech override, set `JUDGE_RUBRICS_JSON`. The rubric map is keyed by the exact format and speech type from the picker.
-For example, use `{"Public Forum":{"Rebuttal":"<approved rubric and grading scale>"}}`
-for Public Forum Rebuttal. The judge needs the approved rubric for the selected
-speech. Missing config, invalid feedback, or out-of-transcript note times fail
-the review before any grades are saved.
+```
+JUDGE_ENDPOINT=https://api.openai.com/v1/chat/completions
+JUDGE_MODEL=gpt-4o-mini
+JUDGE_API_KEY=sk-...
+```
+
+With `JUDGE_ENDPOINT` empty the judge uses Groq and reuses `GROQ_API_KEY`. Any other
+OpenAI-compatible provider works the same way with its own endpoint and key.
+`JUDGE_MAX_OUTPUT_TOKENS` optionally caps the reply length. Leave it empty unless you need
+it, since a cap that's too low cuts the feedback off and fails the review.
+`curl localhost:8787/health` shows the judge model (or "not configured") and whether the
+rubric loaded. Every judge call logs its token usage
+(`[judge] review <id>: gpt-4o-mini 3120 tokens in / 840 out`). When the provider refuses a
+call (bad key, unknown model, no quota) or the feedback is rejected, the reason is in the
+server log; the student only sees a plain "couldn't complete" message.
+
+**The rubric is in the repo:** `server/rubrics/debate-rubric.json`. Change it through a pull
+request like any code. Its shape is described at the top of `server/src/pipeline/rubric.ts`:
+a shared `_scale` and `_delivery` list, then one entry per format with `grader_notes`,
+`categories` (rows under Argumentation, Evidence & Warrants, Refutation & Weighing) and
+`speeches`. Format and speech keys must be exactly the names the submit picker sends
+(`SPEECH_TYPES` in `contract.ts`), and every speech subsection names its `category`.
+
+The server checks the file when it starts and logs anything wrong. A broken file fails
+reviews with "The feedback rubrics aren't configured correctly" rather than grading against
+it, and edits are picked up without a restart. For each review the judge gets only what
+applies (`rubricPrompt`): the scale, the `"source": "transcript"` delivery rows, that
+format's notes and category rows, and that speech's subsections. Keys starting with `_`
+inside a format, such as `_reference`, are for people and never sent. Delivery rows with
+`"source": "audio"` (Volume) are left out until audio analysis exists. Words per minute,
+filler words and long pauses are measured from the transcript (`deliveryMetrics.ts`) and
+sent with the rubric, so the judge scores Pace, Pauses and Fluency from the numbers.
+A speech marked `"graded": false` or missing from the file
+fails with "There is no feedback rubric for the selected debate format and speech type".
+
+To try a different rubric locally, set `JUDGE_RUBRIC_FILE` to its path. For a quick test,
+`JUDGE_RUBRICS_JSON` replaces the file entirely with a map keyed by the exact format and
+speech type, e.g. `{"Public Forum":{"Rebuttal":"<rubric>"}}`. Missing config, invalid
+feedback, or out-of-transcript note times fail the review before any grades are saved.
 
 ### Changing the API contract
 
@@ -239,6 +273,7 @@ same visibility rule: a review the caller may not see is a 404.
 | GET | `/video-reviews/:id/search?q=` | `{ matches: [{ time, start, end, text }] }`; seek to `time` |
 | GET | `/notifications` | `{ notifications, unreadCount }` for the caller |
 | POST | `/notifications/:id/read`, `/notifications/read-all` | Mark as read |
+| DELETE | `/notifications/:id` | Remove one of the caller's own notifications. `{ ok: true }`; someone else's is a 404 |
 
 Teacher comments are only accepted once a review is `REVIEWED` (409 before that), and only
 from a teacher of that student (403 for students). They are stored apart from the AI
@@ -294,9 +329,15 @@ goes to the server log. To swap the speech-to-text provider, replace `groqTransc
 
 ## Troubleshooting
 
-**The UI still shows "Sample round (mock data)".** `web/.env.local` is missing or Vite
-started before it existed. Create it from `web/.env.example` and restart `npm run dev` in
-`web/`.
+**"Can't reach the Video Review server" (or "Failed to fetch").** The server isn't running
+at the `VITE_API_BASE_URL` in `web/.env.local`. Start it with `cd server && npm run dev`;
+`curl localhost:8787/health` should answer.
+
+**"This app isn't connected to its server".** `web/.env.local` is missing, or Vite started
+before it existed. Create it from `web/.env.example` and restart `npm run dev` in `web/`.
+
+**The UI shows "Sample round (mock data)" or a "Mock data" badge.** `VITE_USE_MOCK=true` is
+set in `web/.env.local`. Remove it and restart `npm run dev` in `web/` to use the server.
 
 **Review fails with "Transcription isn't set up on this server yet".** `GROQ_API_KEY` is
 empty in `server/.env`. Set it and restart the server. `curl localhost:8787/health` reports
