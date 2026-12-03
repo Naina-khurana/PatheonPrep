@@ -23,7 +23,10 @@ test("judge sends the selected rubric and rejects an invented timestamp", async 
   const fetchMock = t.mock.method(globalThis, "fetch", async (_url: unknown, init: RequestInit) => {
     const body = JSON.parse(String(init.body));
     assert.equal(body.model, "test-model");
-    assert.equal(JSON.parse(body.messages[1].content).rubric, "Approved rubric");
+    const sent = JSON.parse(body.messages[1].content);
+    assert.equal(sent.rubric, "Approved rubric");
+    // Measured from the transcript below: 3 words over 10 s.
+    assert.deepEqual(sent.measuredDelivery, { fillerWords: 0, wordsPerMinute: 18, longPauseMeansAtLeastSeconds: 2 });
     assert.equal(init.signal, signal);
     return Response.json({ choices: [{ message: { content: JSON.stringify(feedback) } }] });
   });

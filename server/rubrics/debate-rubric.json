@@ -1,0 +1,857 @@
+{
+  "_scale": {
+    "min": 1,
+    "max": 5,
+    "anchors": {
+      "1": "Absent or ineffective; the signal is missing, or the speaker does the opposite of what it describes.",
+      "2": "Weak; attempted but mostly unclear, unsupported or incomplete.",
+      "3": "Adequate; present and understandable, but with notable gaps or only partly developed.",
+      "4": "Strong; clear and well developed, with only minor gaps.",
+      "5": "Excellent; fully meets the signal, clear, developed and well justified throughout."
+    }
+  },
+  "_delivery": [
+    {
+      "signal": "Pace",
+      "source": "transcript",
+      "measure_for": "Words per minute across the speech"
+    },
+    {
+      "signal": "Pauses",
+      "source": "transcript",
+      "measure_for": "Silence over a certain time period"
+    },
+    {
+      "signal": "Fluency",
+      "source": "transcript",
+      "measure_for": "Filler words across the speech"
+    },
+    {
+      "signal": "Volume",
+      "source": "audio",
+      "measure_for": "Loudness over time"
+    }
+  ],
+  "Public Forum": {
+    "_reference": {
+      "full_round_minutes": 40,
+      "debaters": 4,
+      "speech_order": [
+        {
+          "order": 1,
+          "speech": "Constructive Pro",
+          "minutes": 4,
+          "speaker": "A"
+        },
+        {
+          "order": 2,
+          "speech": "Constructive Con",
+          "minutes": 4,
+          "speaker": "C"
+        },
+        {
+          "order": 3,
+          "speech": "Crossfire",
+          "minutes": 3,
+          "speaker": "A and C"
+        },
+        {
+          "order": 4,
+          "speech": "Rebuttal Pro",
+          "minutes": 4,
+          "speaker": "B"
+        },
+        {
+          "order": 5,
+          "speech": "Rebuttal Con",
+          "minutes": 4,
+          "speaker": "D"
+        },
+        {
+          "order": 6,
+          "speech": "Crossfire",
+          "minutes": 3,
+          "speaker": "B and D"
+        },
+        {
+          "order": 7,
+          "speech": "Summary Pro",
+          "minutes": 3,
+          "speaker": "A"
+        },
+        {
+          "order": 8,
+          "speech": "Summary Con",
+          "minutes": 3,
+          "speaker": "C"
+        },
+        {
+          "order": 9,
+          "speech": "Grand Crossfire",
+          "minutes": 3,
+          "speaker": "everyone"
+        },
+        {
+          "order": 10,
+          "speech": "Final Focus Pro",
+          "minutes": 2,
+          "speaker": "B"
+        },
+        {
+          "order": 11,
+          "speech": "Final Focus Con",
+          "minutes": 2,
+          "speaker": "D"
+        }
+      ]
+    },
+    "grader_notes": [
+      "An upload is one person's section of the round, not the full round.",
+      "Crossfire is not graded."
+    ],
+    "categories": {
+      "Argumentation": [
+        {
+          "signal": "Position Clarity",
+          "measure_for": "Whether the speaker clearly identifies the position they are defending."
+        },
+        {
+          "signal": "Relevance to the Resolution",
+          "measure_for": "Whether the speaker explains how the argument supports affirming or negating the resolution, and whether the argument addresses the resolution's actual scope."
+        },
+        {
+          "signal": "Argument Support",
+          "measure_for": "Whether the speaker develops each main point beyond explaining how and why it happens."
+        },
+        {
+          "signal": "Cause and Effect Connection",
+          "measure_for": "Whether the steps connecting the proposed action or situation to its consequences are explained without major logical gaps."
+        },
+        {
+          "signal": "Impact Explanation",
+          "measure_for": "Whether the speaker identifies who is affected, what happens to them, and why that consequence matters."
+        },
+        {
+          "signal": "Internal Consistency",
+          "measure_for": "Whether the speaker's arguments and assumptions support a coherent position without contradicting one another."
+        }
+      ],
+      "Refutation & Weighing": [
+        {
+          "signal": "Labeled, Numbered Responses",
+          "measure_for": "Responses are distinct and easy to follow, 2-4 per argument."
+        },
+        {
+          "signal": "Direct Clash with Opponent's Argument",
+          "measure_for": "Answers the opponent's warrant instead of restating the speaker's own claim."
+        },
+        {
+          "signal": "Comparing Evidence",
+          "measure_for": "Compares recency, source quality, and warrant."
+        },
+        {
+          "signal": "Frontlining",
+          "measure_for": "Rebuilds attacked arguments and answers the opponent's attacks."
+        },
+        {
+          "signal": "Named Mechanism",
+          "measure_for": "States a specific mechanism (magnitude, probability, timeframe, scope, reversibility) that explains why the speaker's impact matters more."
+        },
+        {
+          "signal": "\"Even If\" Comparison",
+          "measure_for": "Hypothetically grants the opponent's argument, then proves why the speaker's impact still outweighs theirs."
+        },
+        {
+          "signal": "Collapse and Ballot Clarity",
+          "measure_for": "Narrows to 1-2 arguments."
+        }
+      ],
+      "Evidence & Warrants": [
+        {
+          "signal": "Source Citation",
+          "measure_for": "Names the author or organization and the year when introducing evidence (e.g., \"According to the CBO in 2025...\"), not \"studies show\"."
+        },
+        {
+          "signal": "Source Credibility",
+          "measure_for": "Relies on qualified sources (academic, government, think tanks, major outlets) rather than unnamed, partisan, or opinion-only sources."
+        },
+        {
+          "signal": "Recency",
+          "measure_for": "Evidence is current enough for the claim it supports, especially statistics and present-day trends on the month's topic."
+        },
+        {
+          "signal": "Warrant Explanation",
+          "measure_for": "Explains why the evidence is true (the reasoning or study behind it), not just reading a conclusion."
+        },
+        {
+          "signal": "Evidence-to-Claim Fit",
+          "measure_for": "Evidence actually proves the specific claim it is used for, without overstating what the source says."
+        },
+        {
+          "signal": "Quantified Support",
+          "measure_for": "Uses specific numbers or data to establish how big, how likely, or how many, where the claim calls for it."
+        },
+        {
+          "signal": "Supported Claims Ratio",
+          "measure_for": "Share of the speaker's main claims backed by evidence or a clear warrant versus bare assertions."
+        }
+      ]
+    },
+    "speeches": {
+      "Constructive": {
+        "minutes": 4,
+        "graded": true,
+        "subsections": [
+          {
+            "name": "Introduction",
+            "category": "Argumentation",
+            "measure_for": "A hook or framing line, then an explicit statement of side (we affirm / we negate). No reference to an opponent, since nothing has been said yet. First 20 to 30 seconds."
+          },
+          {
+            "name": "Framework",
+            "category": "Argumentation",
+            "measure_for": "Definitions of key terms and how the judge should weigh the round.",
+            "notes": "Flag a framework that is stated and then never used again in the speech."
+          },
+          {
+            "name": "Contentions",
+            "category": "Argumentation",
+            "measure_for": "Two or three arguments, usually numbered or named aloud. Each needs a tag, a warrant and an impact.",
+            "notes": "Score whether the warrant explains the mechanism or just asserts the claim."
+          },
+          {
+            "name": "Conclusion",
+            "category": "Argumentation",
+            "measure_for": "Restates the contentions and asks for the ballot. 10 to 20 seconds.",
+            "notes": "Often missing when the speaker runs out of time, which is itself worth noting."
+          }
+        ]
+      },
+      "Rebuttal": {
+        "minutes": 4,
+        "graded": true,
+        "subsections": [
+          {
+            "name": "Signposting",
+            "category": "Refutation & Weighing",
+            "measure_for": "Not a block of time; it runs throughout. The speaker names which argument they are moving to, starting with their first contention.",
+            "notes": "Absence makes the speech hard to follow and should lower the score."
+          },
+          {
+            "name": "Refutation",
+            "category": "Refutation & Weighing",
+            "measure_for": "Attacks the opponent's contentions one at a time. Look for the opponent's argument named, then answered at the point it breaks: the evidence, the warrant or the impact.",
+            "notes": "Restating one's own case is not refutation."
+          },
+          {
+            "name": "Frontlining",
+            "category": "Refutation & Weighing",
+            "measure_for": "Defends the speaker's own case against attacks already made.",
+            "notes": "Present only in the second rebuttal. Absent in the first rebuttal is correct, not a gap, so do not score it there."
+          }
+        ]
+      },
+      "Summary": {
+        "minutes": 3,
+        "graded": true,
+        "subsections": [
+          {
+            "name": "Extension",
+            "category": "Refutation & Weighing",
+            "measure_for": "Carries forward the team's own arguments that survived the rebuttal. Look for explicit reference back to their earlier contentions."
+          },
+          {
+            "name": "Collapse",
+            "category": "Refutation & Weighing",
+            "measure_for": "Drops most of the round and picks the two or three clashes that decide it.",
+            "notes": "Trying to cover everything is the common failure here."
+          },
+          {
+            "name": "Weighing",
+            "category": "Refutation & Weighing",
+            "measure_for": "First real comparison in the round. Magnitude, probability and timeframe language.",
+            "notes": "A summary with no weighing is the single most useful note the model can give."
+          }
+        ]
+      },
+      "Final Focus": {
+        "minutes": 2,
+        "graded": true,
+        "subsections": [
+          {
+            "name": "Key Clash",
+            "category": "Refutation & Weighing",
+            "measure_for": "Names the one or two issues the round comes down to. 20 to 30 seconds."
+          },
+          {
+            "name": "Weighting",
+            "category": "Refutation & Weighing",
+            "measure_for": "Comparative argument for why their side wins those issues.",
+            "notes": "New evidence here is a rule violation, not a weak choice, so flag it as a rule issue."
+          },
+          {
+            "name": "Ballot Ask",
+            "category": "Refutation & Weighing",
+            "measure_for": "Direct request for the decision (vote pro / vote con). Short, often 10 seconds."
+          }
+        ]
+      },
+      "Crossfire": {
+        "graded": false
+      }
+    }
+  },
+  "Lincoln-Douglas": {
+    "_reference": {
+      "speech_order": [
+        {
+          "order": 1,
+          "speech": "Affirmative Constructive (AC)",
+          "minutes": 6,
+          "speaker": "Aff"
+        },
+        {
+          "order": 2,
+          "speech": "Cross-examination of Aff",
+          "minutes": 3,
+          "speaker": "Neg asks, Aff answers"
+        },
+        {
+          "order": 3,
+          "speech": "Negative Constructive (NC)",
+          "minutes": 7,
+          "speaker": "Neg"
+        },
+        {
+          "order": 4,
+          "speech": "Cross-examination of Neg",
+          "minutes": 3,
+          "speaker": "Aff asks, Neg answers"
+        },
+        {
+          "order": 5,
+          "speech": "First Affirmative Rebuttal (1AR)",
+          "minutes": 4,
+          "speaker": "Aff"
+        },
+        {
+          "order": 6,
+          "speech": "Negative Rebuttal (NR)",
+          "minutes": 6,
+          "speaker": "Neg"
+        },
+        {
+          "order": 7,
+          "speech": "Second Affirmative Rebuttal (2AR)",
+          "minutes": 3,
+          "speaker": "Aff"
+        }
+      ]
+    },
+    "grader_notes": [],
+    "categories": {
+      "Argumentation": [
+        {
+          "signal": "Position Clarity",
+          "measure_for": "Whether the speaker clearly identifies the position they are defending."
+        },
+        {
+          "signal": "Framework Clarity",
+          "measure_for": "Whether the speaker makes the evaluative standard understandable, including the relationship between the value and criteria when that structure is used."
+        },
+        {
+          "signal": "Framework Justification",
+          "measure_for": "Whether the speaker gives reasons for using the proposed evaluative standard and explains its appropriateness to the resolution."
+        },
+        {
+          "signal": "Connection of Argument and Framework",
+          "measure_for": "Whether the speaker explains how their arguments satisfy the evaluative standard they defend or accept."
+        },
+        {
+          "signal": "Logical Development",
+          "measure_for": "Whether the speaker explains why their conclusions follow, develops necessary reasoning, and identifies assumptions important to the argument."
+        },
+        {
+          "signal": "Internal Consistency",
+          "measure_for": "Whether the speaker's claim, definitions, and evaluative commitments remain compatible, or whether apparent conflicts are explained."
+        }
+      ],
+      "Refutation & Weighing": [
+        {
+          "signal": "Framework Clash",
+          "measure_for": "Answers values and criterion, not just contentions."
+        },
+        {
+          "signal": "Warrant Engagement",
+          "measure_for": "Attacks reasoning with counterexamples, contradictions, or unacceptable implications."
+        },
+        {
+          "signal": "Layered Answers",
+          "measure_for": "Responds to contentions under both the opponent's framework and the speaker's."
+        },
+        {
+          "signal": "Coverage and Selectivity",
+          "measure_for": "Doesn't fail to respond to an opponent's argument; provides a new warrant to the opponent's argument; narrows the speech to 1-2 best arguments."
+        },
+        {
+          "signal": "Framework Justification",
+          "measure_for": "Gives reasons to prefer the speaker's criterion and why it comes first."
+        },
+        {
+          "signal": "Impact-to-Criterion Link",
+          "measure_for": "Ties each impact explicitly to the winning standard."
+        },
+        {
+          "signal": "Fallback Weighing",
+          "measure_for": "Shows the speaker wins even under the opponent's framework, using magnitude, probability, or scope."
+        }
+      ],
+      "Evidence & Warrants": [
+        {
+          "signal": "Philosophical Grounding",
+          "measure_for": "Supports the value and criterion with a named thinker or theory (e.g., Kant, Rawls, Mill) and explains the idea in the speaker's own words."
+        },
+        {
+          "signal": "Accurate Representation",
+          "measure_for": "Describes philosophers and authors accurately rather than misquoting them or stretching their position."
+        },
+        {
+          "signal": "Analytic Warrants",
+          "measure_for": "Each claim includes a clear \"because\"; the logic stands on its own even without a quoted card."
+        },
+        {
+          "signal": "Empirical Support",
+          "measure_for": "When a contention makes a real-world claim, it is backed by a named, credible, reasonably recent source."
+        },
+        {
+          "signal": "Evidence-to-Framework Link",
+          "measure_for": "Explains why the evidence matters under the value and criterion, not just that it is true."
+        },
+        {
+          "signal": "Examples and Hypotheticals",
+          "measure_for": "Uses concrete examples or thought experiments that clearly illustrate the abstract reasoning."
+        }
+      ]
+    },
+    "speeches": {
+      "Affirmative Constructive (1AC)": {
+        "minutes": 6,
+        "graded": true,
+        "subsections": [
+          {
+            "name": "Introduction",
+            "category": "Argumentation",
+            "measure_for": "Speaker states the resolution and previews the case briefly."
+          },
+          {
+            "name": "Framework",
+            "category": "Argumentation",
+            "measure_for": "Speaker gives a value and criterion and reasons the judge should prefer them."
+          },
+          {
+            "name": "Contentions",
+            "category": "Argumentation",
+            "measure_for": "Speaker gives each contention a claim, warrant, and impact tied to the criterion."
+          },
+          {
+            "name": "Conclusion",
+            "category": "Argumentation",
+            "measure_for": "Speaker sums up why the case meets the criterion."
+          }
+        ]
+      },
+      "Negative Constructive (1NC)": {
+        "minutes": 7,
+        "graded": true,
+        "subsections": [
+          {
+            "name": "Framework",
+            "category": "Argumentation",
+            "measure_for": "Speaker offers own value and criterion, or answers the opponent's, with reasons."
+          },
+          {
+            "name": "Own Contentions",
+            "category": "Argumentation",
+            "measure_for": "Speaker gives claim, warrant, and impact tied to the winning criterion."
+          },
+          {
+            "name": "Refutation",
+            "category": "Refutation & Weighing",
+            "measure_for": "Speaker answers the opponent's framework and contentions, engaging warrants."
+          },
+          {
+            "name": "Conclusion",
+            "category": "Refutation & Weighing",
+            "measure_for": "Speaker sums up why the opponent's case fails and own case wins."
+          }
+        ]
+      },
+      "First Affirmative Rebuttal (1AR)": {
+        "minutes": 4,
+        "graded": true,
+        "subsections": [
+          {
+            "name": "Signposting",
+            "category": "Refutation & Weighing",
+            "measure_for": "Speaker follows a clear order and labels each argument."
+          },
+          {
+            "name": "Refutation",
+            "category": "Refutation & Weighing",
+            "measure_for": "Speaker answers the opponent's attacks and framework arguments."
+          },
+          {
+            "name": "Rebuilding",
+            "category": "Refutation & Weighing",
+            "measure_for": "Speaker re-warrants attacked arguments and answers turns."
+          },
+          {
+            "name": "Weighing",
+            "category": "Refutation & Weighing",
+            "measure_for": "Speaker starts weighing, including fallback under the opponent's framework."
+          }
+        ]
+      },
+      "Negative Rebuttal (2NR)": {
+        "minutes": 6,
+        "graded": true,
+        "subsections": [
+          {
+            "name": "Collapse",
+            "category": "Refutation & Weighing",
+            "measure_for": "Speaker narrows to the arguments that decide the round."
+          },
+          {
+            "name": "Extension and Refutation",
+            "category": "Refutation & Weighing",
+            "measure_for": "Speaker extends own arguments and answers the opponent's rebuilding."
+          },
+          {
+            "name": "Weighing",
+            "category": "Refutation & Weighing",
+            "measure_for": "Speaker compares impacts to the opponent's under the winning framework."
+          },
+          {
+            "name": "Voting Issues",
+            "category": "Refutation & Weighing",
+            "measure_for": "Speaker ends with a short, ordered list of reasons to vote."
+          }
+        ]
+      },
+      "Second Affirmative Rebuttal (2AR)": {
+        "minutes": 3,
+        "graded": true,
+        "subsections": [
+          {
+            "name": "Key Clash",
+            "category": "Refutation & Weighing",
+            "measure_for": "Speaker identifies the main points of disagreement and wins them, with no new arguments."
+          },
+          {
+            "name": "Weighing",
+            "category": "Refutation & Weighing",
+            "measure_for": "Speaker answers the opponent's weighing and explains why own impacts matter more."
+          },
+          {
+            "name": "Ballot Ask",
+            "category": "Refutation & Weighing",
+            "measure_for": "Speaker states exactly why the judge should vote Aff."
+          }
+        ]
+      },
+      "Cross-Examination": {
+        "graded": false
+      }
+    }
+  },
+  "Policy": {
+    "_reference": {
+      "speech_order": [
+        "First Affirmative Constructive (1AC)",
+        "First Negative Constructive (1NC)",
+        "Second Affirmative Constructive (2AC)",
+        "Second Negative Constructive (2NC)",
+        "First Negative Rebuttal (1NR)",
+        "First Affirmative Rebuttal (1AR)",
+        "Second Negative Rebuttal (2NR)",
+        "Second Affirmative Rebuttal (2AR)"
+      ]
+    },
+    "grader_notes": [],
+    "categories": {
+      "Argumentation": [
+        {
+          "signal": "Advocacy Clarity",
+          "measure_for": "Whether the speaker clearly identifies the action or position they defend."
+        },
+        {
+          "signal": "Relationship to the Resolution",
+          "measure_for": "Whether the speaker explains the relevant connection between their position and the debate topic."
+        },
+        {
+          "signal": "Harm and Impact Development",
+          "measure_for": "Whether the speaker explains the problem or consequence, who is affected, and its significance."
+        },
+        {
+          "signal": "Current World and Baseline Explanation",
+          "measure_for": "Whether the speaker explains what happens without the proposed change and why."
+        },
+        {
+          "signal": "Causal Reasoning",
+          "measure_for": "Whether the steps connecting the action to the claimed outcome are adequately explained."
+        },
+        {
+          "signal": "Solvency Explanation",
+          "measure_for": "Whether the speaker explains how the proposed policy would solve or reduce the identified problem, including any barriers that could limit its effectiveness."
+        }
+      ],
+      "Refutation & Weighing": [
+        {
+          "signal": "Organization and Coverage",
+          "measure_for": "Speaker is easy to follow and answers every opponent argument, unless the speaker clearly says they're dropping one on purpose."
+        },
+        {
+          "signal": "Warranted Answers",
+          "measure_for": "Speaker explains why their evidence answers the opponent's argument, not just reading cards."
+        },
+        {
+          "signal": "Off-Case and Case Answers",
+          "measure_for": "Speaker answers the main parts of the opponent's DAs, CPs, T, K, and theory arguments, and attacks the opponent's case (solvency, inherency, advantages)."
+        },
+        {
+          "signal": "Turns and Extensions",
+          "measure_for": "Speaker flips the opponent's arguments to help own side, reuses answers across the flow, and re-explains own arguments the opponent attacked."
+        },
+        {
+          "signal": "Impact Calculus",
+          "measure_for": "Speaker compares own impacts to the opponent's on magnitude, probability, timeframe, and reversibility, with evidence."
+        },
+        {
+          "signal": "Comparing Different Arguments",
+          "measure_for": "Speaker weighs own arguments against the opponent's different types of arguments (like a DA vs. case) and says which gets decided first."
+        },
+        {
+          "signal": "Interaction Effects",
+          "measure_for": "Speaker shows how own arguments turn, outweigh, or cancel the opponent's."
+        },
+        {
+          "signal": "Answering Their Weighing",
+          "measure_for": "Speaker responds to the opponent's comparisons and says exactly why the speaker wins."
+        }
+      ],
+      "Evidence & Warrants": [
+        {
+          "signal": "Tag Clarity",
+          "measure_for": "Each card has a short tag stating the claim before it is read, and the switch from tag to card text is clear."
+        },
+        {
+          "signal": "Full Citation",
+          "measure_for": "Gives author, qualifications, and date for each card."
+        },
+        {
+          "signal": "Author Qualifications",
+          "measure_for": "Authors are experts on the specific question, not just commentators."
+        },
+        {
+          "signal": "Tag-to-Card Match",
+          "measure_for": "Card text supports the tag as stated; the tag doesn't claim more than the card proves."
+        },
+        {
+          "signal": "Recency Where It Matters",
+          "measure_for": "Uniqueness, inherency, and \"status quo\" evidence is recent enough to describe the current world."
+        },
+        {
+          "signal": "Warrant Explanation",
+          "measure_for": "Explains the reasoning inside the card instead of only reading it or naming the author."
+        },
+        {
+          "signal": "Extensions with Warrants",
+          "measure_for": "When extending a card later, restates its warrant and why it still matters, not just \"extend Smith 24\"."
+        }
+      ]
+    },
+    "speeches": {
+      "1AC": {
+        "minutes": null,
+        "graded": true,
+        "subsections": [
+          {
+            "name": "Introduction",
+            "category": "Argumentation",
+            "measure_for": "Speaker clearly introduces the resolution and identifies the proposed policy or plan."
+          },
+          {
+            "name": "Harms",
+            "category": "Argumentation",
+            "measure_for": "Speaker explains the problem in the current system, who is affected, and why it matters."
+          },
+          {
+            "name": "Inherency",
+            "category": "Argumentation",
+            "measure_for": "Speaker explains why the problem exists under the current system and why it will not be adequately resolved without change."
+          },
+          {
+            "name": "Solvency",
+            "category": "Argumentation",
+            "measure_for": "Speaker explains how the proposed plan addresses the identified problem and produces the claimed benefits."
+          }
+        ]
+      },
+      "1NC": {
+        "minutes": null,
+        "graded": true,
+        "subsections": [
+          {
+            "name": "Refutation",
+            "category": "Refutation & Weighing",
+            "measure_for": "Speaker directly challenges the affirmative's claims, evidence, reasoning, or solvency."
+          },
+          {
+            "name": "Off-Case Arguments",
+            "category": "Refutation & Weighing",
+            "measure_for": "Speaker introduces relevant disadvantages, counterplans, topicality arguments, or critiques when applicable."
+          },
+          {
+            "name": "Evidence and Warrants",
+            "category": "Evidence & Warrants",
+            "measure_for": "Speaker supports objections with evidence and explains why they undermine the affirmative case."
+          }
+        ]
+      },
+      "2AC": {
+        "minutes": null,
+        "graded": true,
+        "subsections": [
+          {
+            "name": "Signposting",
+            "category": "Refutation & Weighing",
+            "measure_for": "Speaker clearly organizes responses to the negative's arguments."
+          },
+          {
+            "name": "Refutation",
+            "category": "Refutation & Weighing",
+            "measure_for": "Speaker answers the negative's off-case arguments and attacks on the affirmative case."
+          },
+          {
+            "name": "Rebuilding",
+            "category": "Refutation & Weighing",
+            "measure_for": "Speaker defends challenged affirmative arguments with additional reasoning and evidence."
+          }
+        ]
+      },
+      "2NC": {
+        "minutes": null,
+        "graded": true,
+        "subsections": [
+          {
+            "name": "Extension",
+            "category": "Refutation & Weighing",
+            "measure_for": "Speaker develops and reinforces negative arguments introduced earlier in the round."
+          },
+          {
+            "name": "Refutation",
+            "category": "Refutation & Weighing",
+            "measure_for": "Speaker responds directly to the affirmative's answers and identifies weaknesses in their reasoning."
+          },
+          {
+            "name": "Impact Comparison",
+            "category": "Refutation & Weighing",
+            "measure_for": "Speaker explains why the negative's arguments outweigh or undermine the affirmative's advantages."
+          }
+        ]
+      },
+      "1NR": {
+        "minutes": null,
+        "graded": true,
+        "subsections": [
+          {
+            "name": "Extension",
+            "category": "Refutation & Weighing",
+            "measure_for": "Speaker reinforces selected negative arguments with clear warrants and supporting evidence."
+          },
+          {
+            "name": "Refutation",
+            "category": "Refutation & Weighing",
+            "measure_for": "Speaker answers the affirmative's responses to those arguments."
+          },
+          {
+            "name": "Weighing",
+            "category": "Refutation & Weighing",
+            "measure_for": "Speaker compares the significance, probability, and timeframe of competing impacts."
+          }
+        ]
+      },
+      "1AR": {
+        "minutes": null,
+        "graded": true,
+        "subsections": [
+          {
+            "name": "Refutation",
+            "category": "Refutation & Weighing",
+            "measure_for": "Speaker responds to the negative's remaining arguments and extensions."
+          },
+          {
+            "name": "Rebuilding",
+            "category": "Refutation & Weighing",
+            "measure_for": "Speaker reinforces the affirmative's most important arguments and answers opposing attacks."
+          },
+          {
+            "name": "Weighing",
+            "category": "Refutation & Weighing",
+            "measure_for": "Speaker explains why the affirmative's advantages outweigh the negative's objections."
+          }
+        ]
+      },
+      "2NR": {
+        "minutes": null,
+        "graded": true,
+        "subsections": [
+          {
+            "name": "Collapse",
+            "category": "Refutation & Weighing",
+            "measure_for": "Speaker narrows the debate to the strongest negative arguments that determine the outcome."
+          },
+          {
+            "name": "Key Clash",
+            "category": "Refutation & Weighing",
+            "measure_for": "Speaker identifies the central disagreements and explains why the negative wins them."
+          },
+          {
+            "name": "Weighing",
+            "category": "Refutation & Weighing",
+            "measure_for": "Speaker compares the decisive impacts and explains why they favor the negative."
+          },
+          {
+            "name": "Ballot Ask",
+            "category": "Refutation & Weighing",
+            "measure_for": "Speaker clearly explains why the judge should vote negative."
+          }
+        ]
+      },
+      "2AR": {
+        "minutes": null,
+        "graded": true,
+        "subsections": [
+          {
+            "name": "Key Clash",
+            "category": "Refutation & Weighing",
+            "measure_for": "Speaker identifies the decisive disagreements and explains why the affirmative wins them without introducing new arguments."
+          },
+          {
+            "name": "Weighing",
+            "category": "Refutation & Weighing",
+            "measure_for": "Speaker explains why the affirmative's remaining impacts outweigh the negative's arguments."
+          },
+          {
+            "name": "Ballot Ask",
+            "category": "Refutation & Weighing",
+            "measure_for": "Speaker clearly explains why the judge should vote affirmative."
+          }
+        ]
+      },
+      "Cross-Examination": {
+        "graded": false
+      }
+    }
+  }
+}

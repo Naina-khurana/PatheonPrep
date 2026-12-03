@@ -205,12 +205,29 @@ uses a chat-completions model with JSON mode. The default endpoint is Groq and
 can reuse `GROQ_API_KEY`. Set `JUDGE_ENDPOINT` to the full chat-completions URL
 and `JUDGE_API_KEY` for another OpenAI-compatible provider.
 
-Set `JUDGE_RUBRIC_FILE` to the local path of the team rubric text.
-For a per-speech override, set `JUDGE_RUBRICS_JSON`. The rubric map is keyed by the exact format and speech type from the picker.
-For example, use `{"Public Forum":{"Rebuttal":"<approved rubric and grading scale>"}}`
-for Public Forum Rebuttal. The judge needs the approved rubric for the selected
-speech. Missing config, invalid feedback, or out-of-transcript note times fail
-the review before any grades are saved.
+**The rubric is in the repo:** `server/rubrics/debate-rubric.json`. Change it through a pull
+request like any code. Its shape is described at the top of `server/src/pipeline/rubric.ts`:
+a shared `_scale` and `_delivery` list, then one entry per format with `grader_notes`,
+`categories` (rows under Argumentation, Evidence & Warrants, Refutation & Weighing) and
+`speeches`. Format and speech keys must be exactly the names the submit picker sends
+(`SPEECH_TYPES` in `contract.ts`), and every speech subsection names its `category`.
+
+The server checks the file when it starts and logs anything wrong. A broken file fails
+reviews with "The feedback rubrics aren't configured correctly" rather than grading against
+it, and edits are picked up without a restart. For each review the judge gets only what
+applies (`rubricPrompt`): the scale, the `"source": "transcript"` delivery rows, that
+format's notes and category rows, and that speech's subsections. Keys starting with `_`
+inside a format, such as `_reference`, are for people and never sent. Delivery rows with
+`"source": "audio"` (Volume) are left out until audio analysis exists. Words per minute,
+filler words and long pauses are measured from the transcript (`deliveryMetrics.ts`) and
+sent with the rubric, so the judge scores Pace, Pauses and Fluency from the numbers.
+A speech marked `"graded": false` (Crossfire, Cross-Examination) or missing from the file
+fails with "There is no feedback rubric for the selected debate format and speech type".
+
+To try a different rubric locally, set `JUDGE_RUBRIC_FILE` to its path. For a quick test,
+`JUDGE_RUBRICS_JSON` replaces the file entirely with a map keyed by the exact format and
+speech type, e.g. `{"Public Forum":{"Rebuttal":"<rubric>"}}`. Missing config, invalid
+feedback, or out-of-transcript note times fail the review before any grades are saved.
 
 ### Changing the API contract
 

@@ -1,6 +1,10 @@
 import "dotenv/config";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { randomBytes } from "node:crypto";
+
+/** The team rubric, kept in the repo at server/rubrics/debate-rubric.json. */
+const REPO_RUBRIC_FILE = fileURLToPath(new URL("../rubrics/debate-rubric.json", import.meta.url));
 
 const num = (v: string | undefined, fallback: number) => {
   const n = Number(v);
@@ -24,7 +28,8 @@ export const config = {
   judgeEndpoint: process.env.JUDGE_ENDPOINT?.trim() || "https://api.groq.com/openai/v1/chat/completions",
   judgeModel: process.env.JUDGE_MODEL?.trim() ?? "",
   judgeApiKey: process.env.JUDGE_API_KEY?.trim() || (!process.env.JUDGE_ENDPOINT?.trim() ? process.env.GROQ_API_KEY?.trim() : "") || "",
-  judgeRubricFile: process.env.JUDGE_RUBRIC_FILE?.trim() ?? "",
+  /** The rubric file. Defaults to the one in the repo; set JUDGE_RUBRIC_FILE only to try another. */
+  judgeRubricFile: process.env.JUDGE_RUBRIC_FILE?.trim() || REPO_RUBRIC_FILE,
   judgeRubricsJson: process.env.JUDGE_RUBRICS_JSON?.trim() ?? "",
   /** Email goes through Resend when both are set; otherwise it is logged, not sent. */
   resendApiKey: process.env.RESEND_API_KEY?.trim() ?? "",

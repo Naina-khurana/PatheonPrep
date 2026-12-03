@@ -1,7 +1,8 @@
 import type { DeliveryMetrics, TranscriptSegment } from "../contract.js";
 
 const fillerWords = new Set(["um", "uh", "erm", "umm", "uhh"]);
-const longPauseSeconds = 2;
+/** A gap between speech segments at least this long counts as a long pause. */
+export const LONG_PAUSE_SECONDS = 2;
 
 /** Measures transcribed words and gaps between speech segments. */
 export function deliveryMetrics(segments: readonly TranscriptSegment[], durationSeconds: number): DeliveryMetrics {
@@ -18,7 +19,7 @@ export function deliveryMetrics(segments: readonly TranscriptSegment[], duration
     let lastEnd = timed[0].end;
     let pauses = 0;
     for (const segment of timed.slice(1)) {
-      if (segment.start - lastEnd >= longPauseSeconds) pauses++;
+      if (segment.start - lastEnd >= LONG_PAUSE_SECONDS) pauses++;
       lastEnd = Math.max(lastEnd, segment.end);
     }
     metrics.longPauses = pauses;
