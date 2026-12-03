@@ -3,6 +3,7 @@ import express, { type NextFunction, type Request, type Response } from "express
 import { config } from "./config.js";
 import { HttpError } from "./errors.js";
 import { createNotificationRouter } from "./notifications.js";
+import { loadRubric, RubricError } from "./pipeline/rubric.js";
 import { createReviewRouter, getMedia, putUpload } from "./routes.js";
 import type { ReviewWorker } from "./worker.js";
 
@@ -19,7 +20,20 @@ export function createApp(worker: ReviewWorker) {
   app.use(express.json({ limit: "1mb" }));
 
   app.get("/health", (_req, res) => {
-    res.json({ ok: true, transcription: config.groqApiKey ? "groq" : "not configured" });
+    let rubric = "ok";
+    if (!config.judgeRubricsJson) {
+      try {
+        loadRubric(config.judgeRubricFile);
+      } catch (e) {
+        rubric = e instanceof RubricError ? `${e.problems.length} problem(s), see the server log` : "unreadable";
+      }
+    }
+    res.json({
+      ok: true,
+      transcription: config.groqApiKey ? "groq" : "not configured",
+      judge: config.judgeModel && config.judgeApiKey ? config.judgeModel : "not configured",
+      rubric,
+    });
   });
   app.put("/uploads/:fileKey", putUpload);
   app.get("/media/:fileKey", getMedia);

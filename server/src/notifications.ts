@@ -70,5 +70,16 @@ export function createNotificationRouter(): Router {
     }),
   );
 
+  r.delete(
+    "/:id",
+    wrap((req, res) => {
+      const n = store.getNotification(req.params.id);
+      // Same rule as reading: someone else's notification looks like one that doesn't exist.
+      if (!n || n.userId !== viewerOf(res).id) throw new HttpError(404, "That notification doesn't exist.", "NOT_FOUND");
+      store.deleteNotification(n.id);
+      res.json({ ok: true });
+    }),
+  );
+
   return r;
 }

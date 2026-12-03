@@ -53,6 +53,7 @@ import {
   RotateCcw,
   Search,
   Square,
+  Trash2,
   Upload,
   X,
 } from "lucide-react";
@@ -341,6 +342,8 @@ export interface VideoReviewApi {
   markNotificationRead(id: string): Promise<void>;
   /** POST /notifications/read-all. */
   markAllNotificationsRead(): Promise<void>;
+  /** DELETE /notifications/:id. Removes one of the caller's own notifications. */
+  deleteNotification(id: string): Promise<void>;
 }
 
 export class ApiError extends Error {
@@ -409,6 +412,9 @@ export function createHttpApi({ baseUrl, getHeaders, credentials }: HttpApiOptio
     },
     markAllNotificationsRead: async () => {
       await request(`${base}/notifications/read-all`, "POST");
+    },
+    deleteNotification: async (id) => {
+      await request(`${base}/notifications/${encodeURIComponent(id)}`, "DELETE");
     },
   };
 }
@@ -649,6 +655,9 @@ function createMockApi(getViewer: () => MockViewer = () => "student"): VideoRevi
     async markAllNotificationsRead() {
       const now = new Date().toISOString();
       notifications = notifications.map((n) => (n.readAt ? n : { ...n, readAt: now }));
+    },
+    async deleteNotification(id) {
+      notifications = notifications.filter((n) => n.id !== id);
     },
   };
 }
@@ -1462,6 +1471,12 @@ function NotificationBell({ api, refreshKey, onOpenReview }: { api: VideoReviewA
     api.markAllNotificationsRead().catch(load);
   }
 
+  /** Removes it from the list straight away; if the server refuses, the reload puts it back. */
+  function removeOne(n: AppNotification) {
+    setItems((prev) => prev.filter((x) => x.id !== n.id));
+    api.deleteNotification(n.id).catch(load);
+  }
+
   return (
     <div ref={rootRef} className="relative flex-shrink-0">
       <button
@@ -1502,14 +1517,23 @@ function NotificationBell({ api, refreshKey, onOpenReview }: { api: VideoReviewA
           ) : (
             <ul className="min-h-0 flex-1 overflow-y-auto">
               {items.map((n) => (
-                <li key={n.id} className="border-b border-[#f0efea] last:border-b-0">
-                  <button type="button" onClick={() => openOne(n)} className="flex w-full items-start gap-2.5 px-4 py-3 text-left transition-colors hover:bg-[#f5f4f0]">
+                <li key={n.id} className="flex items-start border-b border-[#f0efea] transition-colors last:border-b-0 hover:bg-[#f5f4f0]">
+                  <button type="button" onClick={() => openOne(n)} className="flex min-w-0 flex-1 items-start gap-2.5 py-3 pl-4 text-left">
                     <span aria-hidden className={`mt-[6px] h-2 w-2 flex-shrink-0 rounded-full ${n.readAt ? "bg-transparent" : "bg-[#facc15]"}`} />
                     <span className="min-w-0 flex-1">
                       <span className={`block text-[13px] text-[#1f2430] ${n.readAt ? "font-medium" : "font-bold"}`}>{n.title}</span>
                       <span className="block text-[12.5px] leading-snug text-[#6b7280]">{n.body}</span>
                       <span className="mt-0.5 block text-[11.5px] text-[#9ca3af]">{timeAgo(n.createdAt)}</span>
                     </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => removeOne(n)}
+                    aria-label={`Remove notification: ${n.title}`}
+                    title="Remove"
+                    className="mr-2 mt-2.5 grid h-7 w-7 flex-shrink-0 place-items-center rounded-[4px] text-[#9ca3af] transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:text-red-600"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </li>
               ))}
@@ -1773,8 +1797,9 @@ function SubmitFlow({
     {
       eyebrow: "The speech",
       prompt: "Which format and speech is it?",
-      detail: "Optional. The feedback is tuned to the rules of that speech.",
-      ready: true,
+      detail: "Pick both. The feedback is graded against the rubric for that speech.",
+      // The judge grades against the selected speech's rubric, so both are required.
+      ready: !!format && !!speechType,
       body: (
         <FormatPicker
           format={format}
@@ -1835,7 +1860,7 @@ function SubmitFlow({
   );
 }
 
-/** Optional format and speech picker. Choosing a format narrows the speeches to that format's. */
+/** Format and speech picker (both required to continue). Choosing a format narrows the speeches to that format's. */
 function FormatPicker({
   format,
   speechType,
@@ -1997,14 +2022,35 @@ function StepFrame({
 }
 
 /** Progress segments: done dark-yellow, current bright yellow, ahead grey. */
-function Segments({ total, index }: { total: number; index: number }) {
+/**
+ * The progress segments. With `onPick`, each segment is a button that jumps to
+ * its step, and `labels[i]` names it for the tooltip and screen readers.
+ */
+function Segments({ total, index, onPick, labels }: { total: number; index: number; onPick?: (i: number) => void; labels?: string[] }) {
+  const tone = (i: number) => (i === index ? "bg-[#facc15]" : i < index ? "bg-[#ca8a04]" : "bg-[#ecebe6]");
+  if (onPick) {
+    return (
+      <div role="group" aria-label="Feedback steps" className="flex min-w-0 flex-1 gap-1">
+        {Array.from({ length: total }, (_, i) => (
+          <button
+            key={i}
+            type="button"
+            onClick={() => onPick(i)}
+            title={labels?.[i]}
+            aria-label={labels?.[i] ?? `Step ${i + 1}`}
+            aria-current={i === index ? "step" : undefined}
+            className="group flex-1 py-1.5"
+          >
+            <span className={`block h-2.5 rounded-full transition-colors group-hover:ring-2 group-hover:ring-[#ca8a04]/40 ${tone(i)}`} />
+          </button>
+        ))}
+      </div>
+    );
+  }
   return (
     <div role="progressbar" aria-valuemin={1} aria-valuemax={total} aria-valuenow={Math.min(index + 1, total)} className="flex min-w-0 flex-1 gap-1">
       {Array.from({ length: total }, (_, i) => (
-        <span
-          key={i}
-          className={`h-2.5 flex-1 rounded-full transition-colors ${i === index ? "bg-[#facc15]" : i < index ? "bg-[#ca8a04]" : "bg-[#ecebe6]"}`}
-        />
+        <span key={i} className={`h-2.5 flex-1 rounded-full transition-colors ${tone(i)}`} />
       ))}
     </div>
   );
@@ -2303,6 +2349,21 @@ function ReviewScreen({ review, onBack, onRetry }: { review: Review; onBack: () 
     return out;
   }, [fb, notes]);
 
+  // What each step is, for the clickable segments' tooltips and screen readers.
+  const stepLabels = steps.map((s) =>
+    s.kind === "overview"
+      ? "Overview"
+      : s.kind === "note"
+        ? `Note ${s.note.key + 1} of ${notes.length} (${s.note.time}, ${s.note.good ? "strength" : "improvement"})`
+        : s.kind === "summary"
+          ? "Summary"
+          : s.kind === "next"
+            ? "Next time"
+            : "Speaking tips",
+  );
+  /** The first step after the notes (summary, next time or tips), or -1 if there is none. */
+  const wrapUpIdx = steps.findIndex((s) => s.kind !== "overview" && s.kind !== "note");
+
   const ytId = youTubeId(review.videoUrl);
   const fileUrl = ytId ? null : directMediaUrl(review);
   const mode: PlayerMode = ytId ? "youtube" : fileUrl ? "file" : "clock";
@@ -2540,6 +2601,18 @@ function ReviewScreen({ review, onBack, onRetry }: { review: Review; onBack: () 
 
           {fb && (
             <div className="flex flex-shrink-0 gap-2 overflow-x-auto">
+              <button
+                type="button"
+                onClick={() => goTo(0)}
+                className={`min-w-[96px] flex-none rounded-[3px] border px-3 py-1.5 text-left transition-colors ${
+                  current?.kind === "overview" ? "border-[#fde68a] border-b-2 border-b-[#facc15] bg-[#fefce8]" : "border-[#e0e0e0] bg-white"
+                }`}
+              >
+                <div className="truncate text-[13px] font-bold text-[#1f2430]">Overview</div>
+                <div className="truncate text-[11.5px] tabular-nums text-[#6b7280]">
+                  <span className="font-semibold text-[#ca8a04]">{letterGrade(fb.score)}</span> · {fb.score.toFixed(1)}/10
+                </div>
+              </button>
               {fb.sections.map((sec, i) => {
                 const count = sec.strengths.length + sec.improvements.length;
                 const first = notes.find((n) => n.section === i && n.start != null);
@@ -2560,6 +2633,20 @@ function ReviewScreen({ review, onBack, onRetry }: { review: Review; onBack: () 
                   </button>
                 );
               })}
+              {wrapUpIdx >= 0 && (
+                <button
+                  type="button"
+                  onClick={() => goTo(wrapUpIdx)}
+                  className={`min-w-[96px] flex-none rounded-[3px] border px-3 py-1.5 text-left transition-colors ${
+                    stepIdx >= wrapUpIdx ? "border-[#fde68a] border-b-2 border-b-[#facc15] bg-[#fefce8]" : "border-[#e0e0e0] bg-white"
+                  }`}
+                >
+                  <div className="truncate text-[13px] font-bold text-[#1f2430]">Summary</div>
+                  <div className="truncate text-[11.5px] text-[#6b7280]">
+                    {steps.length - wrapUpIdx === 1 ? "Wrap-up" : `${steps.length - wrapUpIdx} parts`}
+                  </div>
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -2568,7 +2655,7 @@ function ReviewScreen({ review, onBack, onRetry }: { review: Review; onBack: () 
         {fb ? (
           <section aria-label="Feedback" className="flex min-h-[380px] min-w-0 flex-col overflow-hidden rounded-[3px] border border-[#e0e0e0] bg-white lg:min-h-0">
             <header className="flex flex-shrink-0 items-center gap-3 border-b border-[#e0e0e0] px-4 py-3">
-              <Segments total={steps.length} index={stepIdx} />
+              <Segments total={steps.length} index={stepIdx} onPick={goTo} labels={stepLabels} />
               <span className="flex-shrink-0 text-[12.5px] font-semibold tabular-nums text-[#6b7280]">
                 {stepIdx + 1} of {steps.length}
               </span>

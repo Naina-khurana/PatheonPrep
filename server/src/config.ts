@@ -28,6 +28,8 @@ export const config = {
   judgeEndpoint: process.env.JUDGE_ENDPOINT?.trim() || "https://api.groq.com/openai/v1/chat/completions",
   judgeModel: process.env.JUDGE_MODEL?.trim() ?? "",
   judgeApiKey: process.env.JUDGE_API_KEY?.trim() || (!process.env.JUDGE_ENDPOINT?.trim() ? process.env.GROQ_API_KEY?.trim() : "") || "",
+  /** Optional cap on the judge's reply, in tokens. Unset means no cap: too low a cap cuts the JSON off. */
+  judgeMaxOutputTokens: Math.floor(Number(process.env.JUDGE_MAX_OUTPUT_TOKENS)) > 0 ? Math.floor(Number(process.env.JUDGE_MAX_OUTPUT_TOKENS)) : undefined,
   /** The rubric file. Defaults to the one in the repo; set JUDGE_RUBRIC_FILE only to try another. */
   judgeRubricFile: process.env.JUDGE_RUBRIC_FILE?.trim() || REPO_RUBRIC_FILE,
   judgeRubricsJson: process.env.JUDGE_RUBRICS_JSON?.trim() ?? "",

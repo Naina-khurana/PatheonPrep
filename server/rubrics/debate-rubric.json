@@ -103,11 +103,13 @@
           "minutes": 2,
           "speaker": "D"
         }
+      ],
+      "authored_speeches": [
+        "Crossfire"
       ]
     },
     "grader_notes": [
-      "An upload is one person's section of the round, not the full round.",
-      "Crossfire is not graded."
+      "An upload is one person's section of the round, not the full round."
     ],
     "categories": {
       "Argumentation": [
@@ -297,7 +299,45 @@
         ]
       },
       "Crossfire": {
-        "graded": false
+        "minutes": 3,
+        "graded": true,
+        "subsections": [
+          {
+            "name": "Question Purpose",
+            "category": "Refutation & Weighing",
+            "measure_for": "Questions aim at something specific: exposing a gap in an opponent's warrant, evidence or impact, or setting up a later argument. Not open-ended, off-topic, or a speech disguised as a question.",
+            "notes": "Score only the roles this speaker actually has in the upload. If they only asked or only answered, do not score the other role's rows."
+          },
+          {
+            "name": "Follow-Up",
+            "category": "Refutation & Weighing",
+            "measure_for": "Pins down an evasive or vague answer with a follow-up rather than moving on, and builds one question on the last answer.",
+            "notes": "Needs the speaker to have been asking."
+          },
+          {
+            "name": "Control of the Exchange",
+            "category": "Refutation & Weighing",
+            "measure_for": "Uses a fair share of the time, lets the other person answer, and redirects politely when an answer runs long. No talking over or monopolizing.",
+            "notes": "Transcripts may not label who is speaking. If the speaker cannot be told apart, say so instead of guessing."
+          },
+          {
+            "name": "Answer Directness",
+            "category": "Argumentation",
+            "measure_for": "Answers the question asked, briefly and clearly, without dodging or filibustering. Says \"I don't know\" or concedes a point when that is the honest answer.",
+            "notes": "Needs the speaker to have been answering."
+          },
+          {
+            "name": "Answer Consistency",
+            "category": "Argumentation",
+            "measure_for": "Answers fit the speaker's own case. Any concession is deliberate and does not contradict their speeches, and the speaker avoids conceding something that undercuts their impact.",
+            "notes": "Judge against what this speaker said in their own speech if it is provided."
+          },
+          {
+            "name": "Evidence Handling",
+            "category": "Evidence & Warrants",
+            "measure_for": "When challenged, names the source, author or year, or explains the warrant behind a claim. When asking, probes the source, recency or fit of the opponent's evidence rather than just asking whether it exists."
+          }
+        ]
       }
     }
   },
@@ -346,6 +386,10 @@
           "minutes": 3,
           "speaker": "Aff"
         }
+      ],
+      "authored_speeches": [
+        "Cross-examination of Aff",
+        "Cross-examination of Neg"
       ]
     },
     "grader_notes": [],
@@ -560,7 +604,52 @@
         ]
       },
       "Cross-Examination": {
-        "graded": false
+        "minutes": 3,
+        "graded": true,
+        "subsections": [
+          {
+            "name": "Question Purpose",
+            "category": "Refutation & Weighing",
+            "measure_for": "Questions either clarify an argument the speaker needs to answer, or expose a flaw, and they set up a later argument. Not open-ended or off-topic.",
+            "notes": "Asked by the questioner. Score only the roles this speaker actually has in the upload. If they only asked or only answered, do not score the other role's rows."
+          },
+          {
+            "name": "Framework Probing",
+            "category": "Refutation & Weighing",
+            "measure_for": "Questions target the value, criterion, definitions, or how the opponent's contentions connect to their criterion, rather than only the contentions.",
+            "notes": "Asked by the questioner."
+          },
+          {
+            "name": "Follow-Up",
+            "category": "Refutation & Weighing",
+            "measure_for": "Pins down a vague or evasive answer with a follow-up and builds each question on the last answer.",
+            "notes": "Asked by the questioner."
+          },
+          {
+            "name": "Control of the Exchange",
+            "category": "Refutation & Weighing",
+            "measure_for": "Uses a fair share of the time, lets the other person answer, and redirects politely when an answer runs long.",
+            "notes": "Transcripts may not label who is speaking. If the speaker cannot be told apart, say so instead of guessing."
+          },
+          {
+            "name": "Answer Directness",
+            "category": "Argumentation",
+            "measure_for": "Answers the question asked, briefly and clearly, without dodging. Concedes or says \"I don't know\" when honest.",
+            "notes": "Given by the answerer."
+          },
+          {
+            "name": "Answer Consistency with Framework",
+            "category": "Argumentation",
+            "measure_for": "Answers remain compatible with the speaker's value, criterion, definitions and contentions. Any trade-off or concession is acknowledged openly and explained, not left as an unexplained conflict.",
+            "notes": "Given by the answerer."
+          },
+          {
+            "name": "Accuracy of Support",
+            "category": "Evidence & Warrants",
+            "measure_for": "When asked about a thinker, theory, example or source, represents it accurately, explains the idea in their own words and ties it to the value and criterion.",
+            "notes": "Given by the answerer."
+          }
+        ]
       }
     }
   },
@@ -575,6 +664,9 @@
         "First Affirmative Rebuttal (1AR)",
         "Second Negative Rebuttal (2NR)",
         "Second Affirmative Rebuttal (2AR)"
+      ],
+      "authored_speeches": [
+        "Cross-Examination"
       ]
     },
     "grader_notes": [],
@@ -850,7 +942,56 @@
         ]
       },
       "Cross-Examination": {
-        "graded": false
+        "minutes": null,
+        "graded": true,
+        "subsections": [
+          {
+            "name": "Question Purpose",
+            "category": "Refutation & Weighing",
+            "measure_for": "Questions aim at a specific goal: clarifying a position or exposing a weakness, and setting up a later argument. Not open-ended or a speech disguised as a question.",
+            "notes": "Score only the roles this speaker actually has in the upload. If they only asked or only answered, do not score the other role's rows."
+          },
+          {
+            "name": "Establishing Positions",
+            "category": "Refutation & Weighing",
+            "measure_for": "Gets clear, usable answers on what the opponent is defending, such as the plan text, counterplan or kritik status, and which arguments they are keeping.",
+            "notes": "Mostly a question-asker skill; do not score it for a speaker who only answered."
+          },
+          {
+            "name": "Case and Off-Case Probing",
+            "category": "Refutation & Weighing",
+            "measure_for": "Probes the weak points of the opponent's arguments: solvency, inherency, advantages, and links, uniqueness, competition or topicality violations where those arguments exist.",
+            "notes": "Asked by the questioner. Only score the parts relevant to arguments actually in the round."
+          },
+          {
+            "name": "Follow-Up",
+            "category": "Refutation & Weighing",
+            "measure_for": "Pins down a vague or evasive answer with a follow-up and builds each question on the last answer."
+          },
+          {
+            "name": "Control of the Exchange",
+            "category": "Refutation & Weighing",
+            "measure_for": "Uses a fair share of the time, lets the other person answer, and redirects politely when an answer runs long.",
+            "notes": "Transcripts may not label who is speaking. If the speaker cannot be told apart, say so instead of guessing."
+          },
+          {
+            "name": "Answer Directness",
+            "category": "Argumentation",
+            "measure_for": "Answers the question asked, briefly and clearly, without dodging. Concedes or says \"I don't know\" when honest.",
+            "notes": "Given by the answerer."
+          },
+          {
+            "name": "Answer Consistency",
+            "category": "Argumentation",
+            "measure_for": "Answers fit the speaker's own plan or advocacy and their earlier arguments. Concessions are deliberate and do not damage their position.",
+            "notes": "Given by the answerer."
+          },
+          {
+            "name": "Evidence Handling",
+            "category": "Evidence & Warrants",
+            "measure_for": "When challenged, names the author, qualification or date and explains the warrant in the card. When asking, probes author qualifications, recency, or whether the card matches its tag."
+          }
+        ]
       }
     }
   }

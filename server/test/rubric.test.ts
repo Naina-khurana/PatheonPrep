@@ -88,13 +88,11 @@ describe("loadRubric", () => {
     assert.throws(() => loadRubric(wrong), (e: unknown) => e instanceof RubricError && /"FF" isn't a speech/.test(e.problems.join()));
   });
 
-  it("the repo rubric is valid and covers every graded speech in the picker", () => {
+  it("the repo rubric is valid and has a rubric for every speech in the picker", () => {
     const rubric = loadRubric(config.judgeRubricFile);
     for (const format of DEBATE_FORMATS) {
       for (const speech of SPEECH_TYPES[format]) {
-        const text = rubricPrompt(rubric, format, speech);
-        if (speech === "Crossfire" || speech === "Cross-Examination") assert.equal(text, null, `${format} ${speech} should not be graded`);
-        else assert.ok(text, `${format} → ${speech} has no rubric`);
+        assert.ok(rubricPrompt(rubric, format, speech), `${format} → ${speech} has no rubric`);
       }
     }
   });

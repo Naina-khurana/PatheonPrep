@@ -153,7 +153,7 @@ export function loadRubric(file: string): Rubric {
 /**
  * The rubric for one speech as compact text for the judge, or null when that
  * speech has no rubric: its format or speech is missing, it's marked
- * "graded": false (Crossfire, Cross-Examination), or it has no rows at all.
+ * "graded": false, or it has no rows at all.
  * Sends only what applies: the scale, the transcript-based delivery rows,
  * the format's notes and category rows, and that speech's subsections.
  */

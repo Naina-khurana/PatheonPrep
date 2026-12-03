@@ -15,6 +15,11 @@ app.listen(config.port, () => {
   } else {
     console.log(`Transcription: Groq ${config.groqModel}`);
   }
+  if (config.judgeModel && config.judgeApiKey) {
+    console.log(`Judge: ${config.judgeModel} at ${new URL(config.judgeEndpoint).host}`);
+  } else {
+    console.warn("The judge isn't configured (JUDGE_MODEL / JUDGE_API_KEY). Reviews will fail at the feedback step. See server/.env.example.");
+  }
   if (!config.judgeRubricsJson) {
     try {
       loadRubric(config.judgeRubricFile);

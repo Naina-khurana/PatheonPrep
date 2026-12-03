@@ -200,10 +200,24 @@ refetches the review on open and while polling, so it always has a fresh one.
 
 ### Adding the analysis stage
 
-Set `JUDGE_MODEL` in `server/.env`. The judge
-uses a chat-completions model with JSON mode. The default endpoint is Groq and
-can reuse `GROQ_API_KEY`. Set `JUDGE_ENDPOINT` to the full chat-completions URL
-and `JUDGE_API_KEY` for another OpenAI-compatible provider.
+The judge is a chat-completions model with JSON mode. The team uses OpenAI; set these in
+`server/.env` (the key from https://platform.openai.com/api-keys, never committed):
+
+```
+JUDGE_ENDPOINT=https://api.openai.com/v1/chat/completions
+JUDGE_MODEL=gpt-4o-mini
+JUDGE_API_KEY=sk-...
+```
+
+With `JUDGE_ENDPOINT` empty the judge uses Groq and reuses `GROQ_API_KEY`. Any other
+OpenAI-compatible provider works the same way with its own endpoint and key.
+`JUDGE_MAX_OUTPUT_TOKENS` optionally caps the reply length. Leave it empty unless you need
+it, since a cap that's too low cuts the feedback off and fails the review.
+`curl localhost:8787/health` shows the judge model (or "not configured") and whether the
+rubric loaded. Every judge call logs its token usage
+(`[judge] review <id>: gpt-4o-mini 3120 tokens in / 840 out`). When the provider refuses a
+call (bad key, unknown model, no quota) or the feedback is rejected, the reason is in the
+server log; the student only sees a plain "couldn't complete" message.
 
 **The rubric is in the repo:** `server/rubrics/debate-rubric.json`. Change it through a pull
 request like any code. Its shape is described at the top of `server/src/pipeline/rubric.ts`:
@@ -221,7 +235,7 @@ inside a format, such as `_reference`, are for people and never sent. Delivery r
 `"source": "audio"` (Volume) are left out until audio analysis exists. Words per minute,
 filler words and long pauses are measured from the transcript (`deliveryMetrics.ts`) and
 sent with the rubric, so the judge scores Pace, Pauses and Fluency from the numbers.
-A speech marked `"graded": false` (Crossfire, Cross-Examination) or missing from the file
+A speech marked `"graded": false` or missing from the file
 fails with "There is no feedback rubric for the selected debate format and speech type".
 
 To try a different rubric locally, set `JUDGE_RUBRIC_FILE` to its path. For a quick test,
@@ -259,6 +273,7 @@ same visibility rule: a review the caller may not see is a 404.
 | GET | `/video-reviews/:id/search?q=` | `{ matches: [{ time, start, end, text }] }`; seek to `time` |
 | GET | `/notifications` | `{ notifications, unreadCount }` for the caller |
 | POST | `/notifications/:id/read`, `/notifications/read-all` | Mark as read |
+| DELETE | `/notifications/:id` | Remove one of the caller's own notifications. `{ ok: true }`; someone else's is a 404 |
 
 Teacher comments are only accepted once a review is `REVIEWED` (409 before that), and only
 from a teacher of that student (403 for students). They are stored apart from the AI
