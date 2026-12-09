@@ -1236,27 +1236,94 @@ function currentNoteKey(notes: Note[], t: number): number | null {
   return last;
 }
 
-/** Plain-text export for "Download notes". */
-function notesText(r: Review, fb: VideoFeedback): string {
-  const lines = [r.title, `Overall: ${letterGrade(fb.score)} (${fb.score.toFixed(1)}/10)`];
-  fb.scoreBreakdown.forEach((c) => lines.push(`  ${c.name}: ${c.value === null ? "Not scored" : `${letterGrade(c.value)} (${c.value.toFixed(1)})`}`));
-  if (fb.scoreSummary) lines.push("", fb.scoreSummary);
-  fb.sections.forEach((sec) => {
-    lines.push("", `${sec.title.toUpperCase()}  ${sec.range}`);
-    if (sec.speakingTips) lines.push(`  Speaking tips: ${sec.speakingTips}`);
-    sec.strengths.forEach((n) => lines.push(`  + ${n.time}  ${n.text}`));
-    sec.improvements.forEach((n) => lines.push(`  ! ${n.time}  ${n.text}`));
-  });
-  return lines.join("\n");
-}
+/**
+ * PDF export for "Download notes". jsPDF is loaded only when the button is
+ * clicked, so it isn't part of the page's initial download.
+ */
+async function downloadNotesPdf(r: Review, fb: VideoFeedback) {
+  const { jsPDF } = await import("jspdf");
+  const doc = new jsPDF({ unit: "pt", format: "letter" });
+  const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
+  const margin = 54;
+  const width = pageW - margin * 2;
+  let y = margin;
 
-function download(fileName: string, text: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = fileName;
-  a.click();
-  URL.revokeObjectURL(url);
+  // The built-in PDF fonts only cover Latin-1 plus smart quotes and dashes.
+  // Swap anything else for a close plain character rather than printing junk.
+  const clean = (s: string) =>
+    s
+      .replace(/[‘’]/g, "'")
+      .replace(/[“”]/g, '"')
+      .replace(/[–—]/g, "-")
+      .replace(/…/g, "...")
+      .replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]/g, "");
+
+  const ensure = (h: number) => {
+    if (y + h > pageH - margin) {
+      doc.addPage();
+      y = margin;
+    }
+  };
+  /** Writes wrapped text at x, moving down the page. */
+  const write = (s: string, opts: { size?: number; bold?: boolean; color?: string; x?: number; gap?: number } = {}) => {
+    const size = opts.size ?? 10.5;
+    const x = opts.x ?? margin;
+    const lineH = size * 1.35;
+    doc.setFont("helvetica", opts.bold ? "bold" : "normal");
+    doc.setFontSize(size);
+    doc.setTextColor(opts.color ?? "#1f2430");
+    for (const line of doc.splitTextToSize(clean(s), width - (x - margin)) as string[]) {
+      ensure(lineH);
+      doc.text(line, x, y + size);
+      y += lineH;
+    }
+    y += opts.gap ?? 0;
+  };
+
+  // Header
+  write(r.title, { size: 18, bold: true, gap: 2 });
+  const meta = [r.studentName, r.format, r.speechType, r.durationSeconds ? fmtClock(r.durationSeconds) : ""].filter(Boolean).join(" · ");
+  if (meta) write(meta.replace(/ · /g, "  |  "), { size: 10, color: "#6b7280", gap: 10 });
+
+  // Scores
+  write(`Overall: ${letterGrade(fb.score)} (${fb.score.toFixed(1)}/10)`, { size: 13, bold: true, gap: 4 });
+  fb.scoreBreakdown.forEach((c) =>
+    write(`${c.name}: ${c.value === null ? "Not scored" : `${letterGrade(c.value)} (${c.value.toFixed(1)})`}`, { x: margin + 12 }),
+  );
+  if (fb.scoreSummary) {
+    y += 8;
+    write(fb.scoreSummary, { gap: 4 });
+  }
+
+  // Sections
+  fb.sections.forEach((sec) => {
+    y += 12;
+    ensure(40);
+    doc.setDrawColor("#e0e0e0");
+    doc.line(margin, y, pageW - margin, y);
+    y += 8;
+    write(`${sec.title}${sec.range ? `   ${sec.range}` : ""}`, { size: 12.5, bold: true, gap: 4 });
+    if (sec.speakingTips) write(`Speaking tips: ${sec.speakingTips}`, { x: margin + 12, color: "#374151", gap: 4 });
+    const group = (label: string, color: string, notes: { time: string; text: string }[]) => {
+      if (!notes.length) return;
+      ensure(32);
+      write(label, { size: 10.5, bold: true, color, x: margin + 12, gap: 2 });
+      notes.forEach((n) => {
+        // Time in its own column, so wrapped lines of the note line up under the text.
+        ensure(15);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(10.5);
+        doc.setTextColor("#6b7280");
+        doc.text(clean(n.time), margin + 24, y + 10.5);
+        write(n.text, { x: margin + 64, gap: 3 });
+      });
+    };
+    group("Strengths", "#15803d", sec.strengths);
+    group("To improve", "#b45309", sec.improvements);
+  });
+
+  doc.save(`${r.title.replace(/[^\w]+/g, "-") || "review"}-notes.pdf`);
 }
 
 // ───────────────────────── the tool ─────────────────────────
@@ -2493,7 +2560,7 @@ function ReviewScreen({ review, onBack, onRetry }: { review: Review; onBack: () 
         {fb && (
           <button
             type="button"
-            onClick={() => download(`${review.title.replace(/[^\w]+/g, "-") || "review"}-notes.txt`, notesText(review, fb))}
+            onClick={() => void downloadNotesPdf(review, fb)}
             className="inline-flex items-center gap-1.5 rounded-[3px] border border-[#e0e0e0] bg-white px-3 py-1.5 text-[12.5px] font-semibold text-[#1f2430]"
           >
             <Download className="h-3.5 w-3.5" /> Download notes
